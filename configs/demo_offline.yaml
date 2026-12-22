@@ -1,0 +1,174 @@
+project:
+  name: "cn-fiplus-risk-engine"
+  portfolio_id: "FIPLUS_100M"
+  portfolio_name: "模拟1亿元固收+基准组合（离线演示）"
+  initial_notional: 100000000.0
+  db_path: "data/sample/risk_sample.db"
+  raw_dir: "data/raw"
+  fallback_project1_raw_dir: "../project1_etf_allocation/data/raw"
+  schema_path: "sql/schema.sql"
+  queries_dir: "sql/queries"
+  output_dir: "outputs/demo"
+  start_date: "2019-01-01"
+  end_date: null
+
+portfolio:
+  - instrument_id: "CGB_1Y"
+    name: "1年期国债现券(基准)"
+    asset_class: "Rates"
+    valuation_type: "bond_reval"
+    tenor_years: 1.0
+    coupon_freq: 1
+    weight: 0.10
+    curve_name: "CGB"
+    day_count: "ACT/ACT"
+
+  - instrument_id: "CGB_3Y"
+    name: "3年期国债现券(基准)"
+    asset_class: "Rates"
+    valuation_type: "bond_reval"
+    tenor_years: 3.0
+    coupon_freq: 1
+    weight: 0.15
+    curve_name: "CGB"
+    day_count: "ACT/ACT"
+
+  - instrument_id: "CGB_5Y"
+    name: "5年期国债现券(基准)"
+    asset_class: "Rates"
+    valuation_type: "bond_reval"
+    tenor_years: 5.0
+    coupon_freq: 1
+    weight: 0.20
+    curve_name: "CGB"
+    day_count: "ACT/ACT"
+
+  - instrument_id: "CGB_10Y"
+    name: "10年期国债现券(基准)"
+    asset_class: "Rates"
+    valuation_type: "bond_reval"
+    tenor_years: 10.0
+    coupon_freq: 2
+    weight: 0.15
+    curve_name: "CGB"
+    day_count: "ACT/ACT"
+
+  - instrument_id: "CRED_AAA_3Y"
+    name: "3年期AAA中短票信用债"
+    asset_class: "Credit"
+    valuation_type: "credit_reval"
+    tenor_years: 3.0
+    coupon_freq: 1
+    weight: 0.20
+    curve_name: "AAA_MTN"
+    day_count: "ACT/ACT"
+
+  - instrument_id: "510300"
+    name: "华泰柏瑞沪深300ETF"
+    asset_class: "Equity"
+    valuation_type: "etf_mtm"
+    tenor_years: null
+    coupon_freq: null
+    weight: 0.12
+    curve_name: null
+    day_count: null
+
+  - instrument_id: "510880"
+    name: "华泰柏瑞上证红利ETF"
+    asset_class: "Equity"
+    valuation_type: "etf_mtm"
+    tenor_years: null
+    coupon_freq: null
+    weight: 0.08
+    curve_name: null
+    day_count: null
+
+pricing:
+  curve_interp: "cubic_spline"
+  krd_nodes: [1.0, 3.0, 5.0, 10.0]
+  shock_grid_bps: [-200, -100, -50, -25, 25, 50, 100, 200]
+
+models:
+  window_days: 250
+  brw_lambda: 0.98
+  confidence_levels: [0.95, 0.975, 0.99]
+  var_confidence_levels: [0.95, 0.99]
+  es_primary_confidence: 0.975
+  garch_refit_every: 60
+  garch_model: "GJR"
+  evt_threshold_quantile: 0.90
+  mc_paths: 1500
+  mc_refit_every: 60
+  mc_seed: 42
+  copula_df_bounds: [3.0, 30.0]
+
+risk_limits:
+  var_99_pct_limit: 0.0080
+  dv01_rmb_limit: 45000.0
+  drawdown_warning_pct: -0.025
+  drawdown_stop_pct: -0.035
+
+ccp_margin:
+  mpor_days: 2
+  mpor_sensitivity_days: [1, 2, 3, 5]
+  im_confidence: 0.99
+  apc_stress_weight: 0.25
+  window_days: 250
+
+stress:
+  historical_scenarios:
+    - name: "2020_COVID_Shock"
+      label: "2020疫情冲击"
+      start_date: "2020-02-03"
+      end_date: "2020-03-23"
+    - name: "2022_Global_Tightening"
+      label: "2022全球紧缩"
+      start_date: "2022-01-04"
+      end_date: "2022-04-26"
+    - name: "2022_11_WMP_Redemption"
+      label: "2022.11理财赎回潮"
+      start_date: "2022-11-01"
+      end_date: "2022-12-14"
+    - name: "2024_09_Equity_Bond_Switch"
+      label: "2024.09股债切换"
+      start_date: "2024-09-24"
+      end_date: "2024-10-08"
+
+  hypothetical_scenarios:
+    - name: "Parallel_Up_50bp"
+      label: "利率平行上移+50bp"
+      rate_shocks_bps: {"1.0": 50, "3.0": 50, "5.0": 50, "10.0": 50}
+      credit_spread_shock_bps: 0
+      equity_shock_pct: 0.0
+    - name: "Parallel_Up_100bp"
+      label: "利率平行上移+100bp"
+      rate_shocks_bps: {"1.0": 100, "3.0": 100, "5.0": 100, "10.0": 100}
+      credit_spread_shock_bps: 0
+      equity_shock_pct: 0.0
+    - name: "Parallel_Down_50bp"
+      label: "利率平行下移-50bp"
+      rate_shocks_bps: {"1.0": -50, "3.0": -50, "5.0": -50, "10.0": -50}
+      credit_spread_shock_bps: 0
+      equity_shock_pct: 0.0
+    - name: "Bear_Steepener"
+      label: "熊陡(长端领跌)"
+      rate_shocks_bps: {"1.0": 10, "3.0": 25, "5.0": 45, "10.0": 75}
+      credit_spread_shock_bps: 0
+      equity_shock_pct: 0.0
+    - name: "Bear_Flattener"
+      label: "熊平(短端领跌)"
+      rate_shocks_bps: {"1.0": 75, "3.0": 50, "5.0": 25, "10.0": 10}
+      credit_spread_shock_bps: 0
+      equity_shock_pct: 0.0
+    - name: "Credit_Blowout_80bp"
+      label: "AAA信用利差走阔+80bp"
+      rate_shocks_bps: {"1.0": 0, "3.0": 0, "5.0": 0, "10.0": 0}
+      credit_spread_shock_bps: 80
+      equity_shock_pct: 0.0
+    - name: "Combined_WMP_Crisis"
+      label: "股债汇赎回联合危机"
+      rate_shocks_bps: {"1.0": 50, "3.0": 50, "5.0": 50, "10.0": 50}
+      credit_spread_shock_bps: 80
+      equity_shock_pct: -0.15
+
+  reverse_stress_targets_pct: [-0.03, -0.05]

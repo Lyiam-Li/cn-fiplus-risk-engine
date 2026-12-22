@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cn-fiplus-risk-engine"
+version = "0.1.0"
+description = "固收+ 组合市场风险计量（VaR/ES）与极端情景压力测试引擎"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "李尧" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "statsmodels>=0.14",
+    "akshare>=1.14",
+    "QuantLib>=1.32",
+    "arch>=6.2",
+    "pyyaml>=6.0",
+    "matplotlib>=3.7",
+    "tabulate>=0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+]
+
+[project.scripts]
+fiplus-risk = "fiplus_risk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

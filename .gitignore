@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Test & notebook caches
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local data & generated outputs
+data/raw/
+data/risk_engine.db
+data/risk_engine.db-wal
+data/risk_engine.db-shm
+outputs/
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local private notes (keep local only)
+docs/interview_qa.md
+docs/resume_bullets.md
